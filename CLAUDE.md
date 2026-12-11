@@ -47,18 +47,28 @@ Before running locally: copy `.env.example` to `.env` and fill in `VITE_SUPABASE
 ├── public/
 │   └── _redirects            # Netlify SPA rule: /* /index.html 200
 ├── src/
-│   ├── main.jsx              # React entry point
-│   ├── App.jsx               # root component (routing goes here)
+│   ├── main.jsx              # React entry point (BrowserRouter + AuthProvider)
+│   ├── App.jsx               # routes: which URL shows which page
 │   ├── index.css             # Tailwind import + design tokens (@theme)
+│   ├── context/
+│   │   └── AuthContext.jsx   # useAuth(): user, profile, isManager, loading, signOut
+│   ├── components/
+│   │   ├── Layout.jsx        # header (name, role, log out) + footer (GitHub link)
+│   │   ├── ProtectedRoute.jsx# redirects to /login; requireManager for manager pages
+│   │   └── ui.jsx            # Field, inputClass, Button, Alert, Card
+│   ├── pages/                # one file per page (Login, SignUp, Home, ...)
 │   └── lib/
-│       └── supabase.js       # the single Supabase client, import it from here
+│       ├── supabase.js       # the single Supabase client, import it from here
+│       └── config.js         # GitHub URL, demo manager credentials (not secret)
 ├── supabase/
 │   └── migrations/           # SQL: schema, triggers, RLS policies (numbered files)
 └── .claude/
     └── skills/<name>/SKILL.md  # custom project skills
 ```
 
-As features are added, put pages in `src/pages/` and reusable pieces in `src/components/`.
+Routing uses `react-router` (v8, imports from `'react-router'`). New logged-in pages go inside
+the `<ProtectedRoute />` group in `App.jsx`; manager-only pages inside
+`<ProtectedRoute requireManager />`. Reuse the pieces in `components/ui.jsx` for forms.
 Update this section when the structure changes.
 
 ## Database (Supabase)

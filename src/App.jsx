@@ -1,19 +1,28 @@
-// Placeholder screen. Features are built later on feature/* branches.
+import { Navigate, Route, Routes } from 'react-router'
+import Layout from './components/Layout'
+import ProtectedRoute from './components/ProtectedRoute'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import SignUp from './pages/SignUp'
+
+// The map of the app: which URL shows which page.
 function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="bg-surface border border-line rounded-2xl p-8 max-w-md text-center">
-        <h1 className="text-2xl font-semibold">AI Use-Case Tracker</h1>
-        <p className="mt-2 text-muted">Project setup is ready. Features coming soon.</p>
-        <div className="mt-6 flex justify-center gap-2">
-          <span className="h-3 w-8 rounded-full bg-sky" />
-          <span className="h-3 w-8 rounded-full bg-peach" />
-          <span className="h-3 w-8 rounded-full bg-mint" />
-          <span className="h-3 w-8 rounded-full bg-rose" />
-          <span className="h-3 w-8 rounded-full bg-lavender" />
-        </div>
-      </div>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        {/* Open to everyone */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<SignUp />} />
+
+        {/* Only for logged-in users */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Home />} />
+        </Route>
+
+        {/* Unknown URL -> home (which sends to /login if needed) */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
 
