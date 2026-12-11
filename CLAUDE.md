@@ -212,3 +212,28 @@ How the rules are enforced (see `001_schema_rls.sql`):
 - Supabase: Site URL = Netlify URL; email confirmation OFF; keep project active (free projects pause after ~1 week idle).
 - Demo manager signed up and `seed.sql` run, so the login page account works and the dashboard has numbers.
 - Before submitting, run the spec's evaluation checklist in a private browser window.
+
+## Where we stopped (2026-12-11)
+
+**Done** (all merged into `main` through pull requests #1–#5, nothing unmerged):
+- Setup: Vite + React + Tailwind + supabase-js, `.env.example`, `public/_redirects`, this file
+- Database: `001_schema_rls.sql` (tables, triggers, RLS, departments); run in Supabase
+- `feature/auth`: sign up / log in / log out, protected pages, GitHub footer link
+- `feature/use-case-form`: My use cases with create, edit, delete
+- `feature/manager-review`: Review page with filters, status and comment
+- `feature/dashboard`: `new-dashboard-card` skill + Dashboard with the four required numbers
+- `feature/final-touches`: `supabase/seed.sql` (demo manager role + 12 sample use cases),
+  demo manager on the login page, this file updated
+
+**Next: step 10 of the spec's "Suggested order of work"**: run the evaluation checklist on the
+live Netlify URL in a private browser window, fix what fails (each fix on its own branch + PR),
+then submit the Netlify link. Before that, confirm: Netlify env vars set, Supabase Site URL =
+Netlify URL, email confirmation off, `manager@demo.com` signed up and `seed.sql` run.
+
+**Also still open:** the spec says the custom skill must be *used* at least once. In a new
+session, invoke `/new-dashboard-card` for a small card (e.g. "average hours per use case") on
+its own branch.
+
+**On a new computer:** `git clone https://github.com/moonnyxx/ai-usecase-tracker`, then
+`npm install`, then create `.env` from `.env.example` (it is not in git) with the values from
+Supabase → Project Settings → API, then `npm run dev`.
