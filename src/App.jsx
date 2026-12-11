@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import MyUseCases from './pages/MyUseCases'
 import Review from './pages/Review'
@@ -26,6 +27,7 @@ function App() {
         {/* Only for managers */}
         <Route element={<ProtectedRoute requireManager />}>
           <Route path="/review" element={<Review />} />
+          <Route path="/dashboard" element={<Dashboard />} />
         </Route>
 
         {/* Unknown URL -> home (which sends to /login if needed) */}

@@ -58,22 +58,34 @@ Before running locally: copy `.env.example` to `.env` and fill in `VITE_SUPABASE
 │   │   ├── ui.jsx            # Field, inputClass, Button, Alert, Card
 │   │   ├── StatusBadge.jsx   # colored status pill
 │   │   ├── UseCaseForm.jsx   # create/edit form (employee fields only, no status/comment)
-│   │   └── ReviewItem.jsx    # one use case on Review: status dropdown + comment + Save
+│   │   ├── ReviewItem.jsx    # one use case on Review: status dropdown + comment + Save
+│   │   └── StatCard.jsx      # dashboard card: big number (value) or breakdown (rows)
 │   ├── pages/
 │   │   ├── Login.jsx, SignUp.jsx
 │   │   ├── MyUseCases.jsx    # "/" - own use cases, newest first, edit/delete
 │   │   ├── UseCaseEditor.jsx # /use-cases/new and /use-cases/:id/edit
-│   │   └── Review.jsx        # /review (manager) - all use cases, filters by status/department
+│   │   ├── Review.jsx        # /review (manager) - all use cases, filters by status/department
+│   │   └── Dashboard.jsx     # /dashboard (manager) - loads use cases once, renders StatCards
 │   └── lib/
 │       ├── supabase.js       # the single Supabase client, import it from here
 │       ├── config.js         # GitHub URL, demo manager credentials (not secret)
 │       ├── constants.js      # AI_TOOLS, STATUSES, STATUS_STYLES (match DB checks)
-│       └── useDepartments.js # hook that loads departments for dropdowns
+│       ├── useDepartments.js # hook that loads departments for dropdowns
+│       └── dashboardStats.js # one pure function per dashboard card + SQL check comment
 ├── supabase/
 │   └── migrations/           # SQL: schema, triggers, RLS policies (numbered files)
 └── .claude/
-    └── skills/<name>/SKILL.md  # custom project skills
+    └── skills/
+        └── new-dashboard-card/SKILL.md  # how to add a dashboard card (use it!)
 ```
+
+## Dashboard
+
+Manager-only page at `/dashboard`. Cards: total hours saved per week (In use only), use
+cases in total, use cases per status, hours saved per week by department (In use only),
+most used AI tools (count of use cases per tool, all statuses).
+Rule: hours count only for status `In use`; counts include all statuses.
+**To add or change a card, follow the `new-dashboard-card` skill** (`/new-dashboard-card`).
 
 Routing uses `react-router` (v8, imports from `'react-router'`). New logged-in pages go inside
 the `<ProtectedRoute />` group in `App.jsx`; manager-only pages inside

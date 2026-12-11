@@ -32,9 +32,14 @@ export default function Layout() {
                   My use cases
                 </NavLink>
                 {isManager && (
-                  <NavLink to="/review" className={navLinkClass}>
-                    Review
-                  </NavLink>
+                  <>
+                    <NavLink to="/review" className={navLinkClass}>
+                      Review
+                    </NavLink>
+                    <NavLink to="/dashboard" className={navLinkClass}>
+                      Dashboard
+                    </NavLink>
+                  </>
                 )}
               </nav>
             )}
