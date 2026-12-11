@@ -57,11 +57,13 @@ Before running locally: copy `.env.example` to `.env` and fill in `VITE_SUPABASE
 │   │   ├── ProtectedRoute.jsx# redirects to /login; requireManager for manager pages
 │   │   ├── ui.jsx            # Field, inputClass, Button, Alert, Card
 │   │   ├── StatusBadge.jsx   # colored status pill
-│   │   └── UseCaseForm.jsx   # create/edit form (employee fields only, no status/comment)
+│   │   ├── UseCaseForm.jsx   # create/edit form (employee fields only, no status/comment)
+│   │   └── ReviewItem.jsx    # one use case on Review: status dropdown + comment + Save
 │   ├── pages/
 │   │   ├── Login.jsx, SignUp.jsx
 │   │   ├── MyUseCases.jsx    # "/" - own use cases, newest first, edit/delete
-│   │   └── UseCaseEditor.jsx # /use-cases/new and /use-cases/:id/edit
+│   │   ├── UseCaseEditor.jsx # /use-cases/new and /use-cases/:id/edit
+│   │   └── Review.jsx        # /review (manager) - all use cases, filters by status/department
 │   └── lib/
 │       ├── supabase.js       # the single Supabase client, import it from here
 │       ├── config.js         # GitHub URL, demo manager credentials (not secret)
