@@ -1,6 +1,10 @@
-import { Link, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { GITHUB_REPO_URL } from '../lib/config'
+
+// The active page link gets a soft lavender background.
+const navLinkClass = ({ isActive }) =>
+  `rounded-lg px-3 py-1.5 transition ${isActive ? 'bg-lavender text-ink' : 'text-muted hover:text-ink'}`
 
 // The frame around every page: header on top, page in the middle, footer below.
 export default function Layout() {
@@ -16,9 +20,25 @@ export default function Layout() {
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-line bg-surface">
         <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between gap-4">
-          <Link to="/" className="font-semibold tracking-tight">
-            AI Use-Case Tracker
-          </Link>
+          <div className="flex items-center gap-6">
+            <Link to="/" className="font-semibold tracking-tight">
+              AI Use-Case Tracker
+            </Link>
+
+            {/* Page links. Review only shows for managers. */}
+            {user && (
+              <nav className="flex gap-1 text-sm">
+                <NavLink to="/" end className={navLinkClass}>
+                  My use cases
+                </NavLink>
+                {isManager && (
+                  <NavLink to="/review" className={navLinkClass}>
+                    Review
+                  </NavLink>
+                )}
+              </nav>
+            )}
+          </div>
 
           {user && (
             <div className="flex items-center gap-3 text-sm">
