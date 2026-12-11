@@ -10,14 +10,37 @@ The app shows how many hours per week AI saves the company, by tool and by depar
 Two roles:
 - **employee**: every new sign-up. Creates, sees, edits and deletes only their own use cases.
   Sees status and manager comment but cannot change them.
-- **manager**: set by hand in the Supabase dashboard, never chosen by the user. Sees all use
-  cases, filters them (status, department), changes status, writes a comment, sees the dashboard.
+- **manager**: set by hand in the Supabase dashboard (or by `supabase/seed.sql` for the demo
+  account), never chosen by the user. Sees all use cases, filters them (status, department),
+  changes status, writes a comment, sees the dashboard.
 
 Deployed on Netlify (auto-deploy from `main`), backend on Supabase. Free tiers only.
+Repository: https://github.com/moonnyxx/ai-usecase-tracker
+
+### Current state
+All required features of the spec are built. Pages:
+
+| URL | Who | What |
+|---|---|---|
+| `/login` | everyone | Log in; shows the demo manager account with a "Fill in" button |
+| `/signup` | everyone | Sign up with full name, department, email, password |
+| `/` | logged in | My use cases: own list, newest first, edit/delete |
+| `/use-cases/new`, `/use-cases/:id/edit` | logged in | Create / edit form |
+| `/review` | manager | All use cases with author, filters, status + comment |
+| `/dashboard` | manager | Hours and counts (see Dashboard below) |
+
+Every page has the header (name, role badge, navigation, log out) and a footer link to the repo.
+
+### Demo manager
+`manager@demo.com` / `Manager123!`, shown on the login page (required by the spec so the
+grader can test both roles). Set in `src/lib/config.js`. The account is created by signing up
+in the app; `supabase/seed.sql` then sets its role to `manager`. It is public on purpose:
+keep only sample data in it.
 
 ## Stack
 
 - Vite + React (JavaScript, `.jsx`, no TypeScript)
+- Routing: `react-router` v8 (imports from `'react-router'`)
 - Tailwind CSS v4 via `@tailwindcss/vite` (config lives in `src/index.css` under `@theme`, there is no `tailwind.config.js`)
 - `@supabase/supabase-js` for auth and database
 - Linting: oxlint (`npm run lint`)
@@ -35,11 +58,17 @@ npm run lint       # check code with oxlint
 Before running locally: copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and
 `VITE_SUPABASE_ANON_KEY` from Supabase → Project Settings → API.
 
+The build prints a "chunks larger than 500 kB" warning. It is harmless (about 144 kB gzipped).
+
+On Windows, stop the dev server (including its `node … vite.js` process) before switching git
+branches, or git cannot update the folders it holds open.
+
 ## Folder structure
 
 ```
 .
 ├── CLAUDE.md                 # this file
+├── README.md
 ├── .env.example              # env variable names, no values (committed)
 ├── .env                      # real values (NOT committed, in .gitignore)
 ├── index.html                # Vite entry HTML
@@ -53,7 +82,7 @@ Before running locally: copy `.env.example` to `.env` and fill in `VITE_SUPABASE
 │   ├── context/
 │   │   └── AuthContext.jsx   # useAuth(): user, profile, isManager, loading, signOut
 │   ├── components/
-│   │   ├── Layout.jsx        # header (name, role, log out) + footer (GitHub link)
+│   │   ├── Layout.jsx        # header (name, role, nav, log out) + footer (GitHub link)
 │   │   ├── ProtectedRoute.jsx# redirects to /login; requireManager for manager pages
 │   │   ├── ui.jsx            # Field, inputClass, Button, Alert, Card
 │   │   ├── StatusBadge.jsx   # colored status pill
@@ -73,11 +102,18 @@ Before running locally: copy `.env.example` to `.env` and fill in `VITE_SUPABASE
 │       ├── useDepartments.js # hook that loads departments for dropdowns
 │       └── dashboardStats.js # one pure function per dashboard card + SQL check comment
 ├── supabase/
-│   └── migrations/           # SQL: schema, triggers, RLS policies (numbered files)
+│   ├── migrations/
+│   │   └── 001_schema_rls.sql# tables, triggers, RLS policies, departments
+│   └── seed.sql              # demo manager role + 12 sample use cases
 └── .claude/
     └── skills/
         └── new-dashboard-card/SKILL.md  # how to add a dashboard card (use it!)
 ```
+
+Routing: new logged-in pages go inside the `<ProtectedRoute />` group in `App.jsx`;
+manager-only pages inside `<ProtectedRoute requireManager />`, and get a header link in
+`Layout.jsx` under `isManager`. Reuse the pieces in `components/ui.jsx` for forms.
+Update this section when the structure changes.
 
 ## Dashboard
 
@@ -87,16 +123,11 @@ most used AI tools (count of use cases per tool, all statuses).
 Rule: hours count only for status `In use`; counts include all statuses.
 **To add or change a card, follow the `new-dashboard-card` skill** (`/new-dashboard-card`).
 
-Routing uses `react-router` (v8, imports from `'react-router'`). New logged-in pages go inside
-the `<ProtectedRoute />` group in `App.jsx`; manager-only pages inside
-`<ProtectedRoute requireManager />`. Reuse the pieces in `components/ui.jsx` for forms.
-Update this section when the structure changes.
-
 ## Database (Supabase)
 
 Keep these table and column names exactly as written (shared across the class).
 
-**departments**: `id` uuid PK, `name` text (Sales, Marketing, Finance, HR, IT…)
+**departments**: `id` uuid PK, `name` text unique (Sales, Marketing, Finance, HR, IT)
 
 **profiles**: `id` uuid PK → `auth.users`, `full_name` text (entered at sign-up),
 `department_id` uuid → departments, `role` text (`employee` | `manager`, default `employee`),
@@ -109,10 +140,15 @@ Keep these table and column names exactly as written (shared across the class).
 `manager_comment` text optional, `created_at` timestamptz default `now()`,
 `updated_at` timestamptz updated on every change
 
-All SQL (schema, triggers, RLS policies, seed data) is saved in `supabase/migrations/` as
-numbered files, e.g. `001_schema_rls.sql`, so the database can be rebuilt from the repo.
-Every migration must be safe to run more than once (`if not exists`, `create or replace`,
-`drop ... if exists`, `on conflict do nothing`). The owner runs them by hand in the Supabase SQL Editor.
+SQL files (the owner runs them by hand in the Supabase SQL Editor, in this order):
+1. `supabase/migrations/001_schema_rls.sql`: schema, triggers, RLS policies, departments.
+   New schema changes go in new numbered files (`002_…sql`).
+2. `supabase/seed.sql`: sample data. Run after signing up `manager@demo.com` and at least one
+   employee. Sets the demo manager's role and adds 12 use cases (5 departments, all statuses),
+   shared out between the existing employee profiles, looked up by query, never hard-coded ids.
+
+Every SQL file must be safe to run more than once (`if not exists`, `create or replace`,
+`drop ... if exists`, `on conflict do nothing`, `where not exists`).
 
 How the rules are enforced (see `001_schema_rls.sql`):
 - **Sign-up**: trigger `on_auth_user_created` creates the profile with role `employee`. The
@@ -135,9 +171,7 @@ How the rules are enforced (see `001_schema_rls.sql`):
 - Security lives in the **database**, not the frontend. Hiding a button is not security.
 - Row Level Security is ON for every table.
 - Employees can read/create/edit/delete only their own use cases.
-- Employees cannot change `status` or `manager_comment`, even on their own rows. RLS is per row,
-  not per column, so enforce this with a trigger or database function. **Explain the options to
-  the user before writing one.**
+- Employees cannot change `status` or `manager_comment`, even on their own rows (trigger above).
 - Managers can read all use cases and update `status` and `manager_comment`.
 - Users can never change their own `role`. New profiles always get `employee`.
 - All logged-in users can read `departments`.
@@ -147,15 +181,17 @@ How the rules are enforced (see `001_schema_rls.sql`):
 
 ### Git workflow
 - `main` must always be deployable (`npm run build` must pass).
-- Each feature gets its own branch: `feature/auth`, `feature/use-case-form`,
-  `feature/manager-review`, `feature/dashboard`, …
-- Merge into `main` only through a pull request on GitHub.
+- Each feature gets its own branch from the latest `main` (so far: `feature/auth`,
+  `feature/use-case-form`, `feature/manager-review`, `feature/dashboard`, `feature/final-touches`).
+- Merge into `main` only through a pull request on GitHub (the owner merges).
 - Commit often, with messages that say what changed.
 
 ### Code conventions
-- Import Supabase only via `import { supabase } from './lib/supabase'` (adjust path). Never create a second client.
+- Import Supabase only via `import { supabase } from '../lib/supabase'`. Never create a second client.
 - Env variables are read with `import.meta.env.VITE_*`.
-- Use the exact status and AI tool strings listed above; keep them in one constants file once features start.
+- Use `AI_TOOLS`, `STATUSES` and `STATUS_STYLES` from `src/lib/constants.js`; never retype the
+  strings. If a value changes, change the DB check constraint in a new migration too.
+- Load departments with the `useDepartments()` hook.
 - Pages behind login must redirect to the login page when the user is not logged in.
 - Keep components small and readable. The owner is a beginner: explain changes in simple words.
 - Do not build features that were not asked for.
@@ -163,6 +199,7 @@ How the rules are enforced (see `001_schema_rls.sql`):
 ### Design
 - Minimal and clean, lots of white space, rounded corners, thin borders, no heavy shadows.
 - Font: **Skola Sans** with a sans-serif fallback (set as `--font-sans` in `src/index.css`).
+  Skola Sans is a paid font and is not bundled yet, so browsers show the fallback.
 - Soft pastel colors. Use the tokens from `src/index.css` instead of raw hex values:
   `canvas`, `surface`, `ink`, `muted`, `line`, `lavender`, `lavender-strong`, `mint`, `peach`,
   `sky`, `rose`, `butter` (e.g. `bg-mint`, `text-muted`, `border-line`).
@@ -173,4 +210,5 @@ How the rules are enforced (see `001_schema_rls.sql`):
   `VITE_SUPABASE_ANON_KEY` set in site settings; build command `npm run build`, publish dir `dist`.
 - `public/_redirects` contains `/* /index.html 200` (prevents 404 on refresh).
 - Supabase: Site URL = Netlify URL; email confirmation OFF; keep project active (free projects pause after ~1 week idle).
-- Login page shows the demo manager email and password. Footer links to the GitHub repo.
+- Demo manager signed up and `seed.sql` run, so the login page account works and the dashboard has numbers.
+- Before submitting, run the spec's evaluation checklist in a private browser window.

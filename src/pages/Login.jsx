@@ -91,6 +91,19 @@ export default function Login() {
           <p>
             Password: <code>{DEMO_MANAGER.password}</code>
           </p>
+          <button
+            type="button"
+            onClick={() => {
+              setEmail(DEMO_MANAGER.email)
+              setPassword(DEMO_MANAGER.password)
+            }}
+            className="mt-3 rounded-lg border border-lavender-strong px-3 py-1.5 text-xs font-medium transition hover:bg-surface"
+          >
+            Fill in demo manager
+          </button>
+          <p className="mt-3 text-xs text-muted">
+            To test as an employee, create your own account with Sign up.
+          </p>
         </div>
       )}
     </div>
