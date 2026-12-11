@@ -55,11 +55,18 @@ Before running locally: copy `.env.example` to `.env` and fill in `VITE_SUPABASE
 │   ├── components/
 │   │   ├── Layout.jsx        # header (name, role, log out) + footer (GitHub link)
 │   │   ├── ProtectedRoute.jsx# redirects to /login; requireManager for manager pages
-│   │   └── ui.jsx            # Field, inputClass, Button, Alert, Card
-│   ├── pages/                # one file per page (Login, SignUp, Home, ...)
+│   │   ├── ui.jsx            # Field, inputClass, Button, Alert, Card
+│   │   ├── StatusBadge.jsx   # colored status pill
+│   │   └── UseCaseForm.jsx   # create/edit form (employee fields only, no status/comment)
+│   ├── pages/
+│   │   ├── Login.jsx, SignUp.jsx
+│   │   ├── MyUseCases.jsx    # "/" - own use cases, newest first, edit/delete
+│   │   └── UseCaseEditor.jsx # /use-cases/new and /use-cases/:id/edit
 │   └── lib/
 │       ├── supabase.js       # the single Supabase client, import it from here
-│       └── config.js         # GitHub URL, demo manager credentials (not secret)
+│       ├── config.js         # GitHub URL, demo manager credentials (not secret)
+│       ├── constants.js      # AI_TOOLS, STATUSES, STATUS_STYLES (match DB checks)
+│       └── useDepartments.js # hook that loads departments for dropdowns
 ├── supabase/
 │   └── migrations/           # SQL: schema, triggers, RLS policies (numbered files)
 └── .claude/

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
+import { useDepartments } from '../lib/useDepartments'
 import { useAuth } from '../context/AuthContext'
 import { Alert, Button, Card, Field, inputClass } from '../components/ui'
 
@@ -8,7 +9,7 @@ export default function SignUp() {
   const { user } = useAuth()
   const navigate = useNavigate()
 
-  const [departments, setDepartments] = useState([])
+  const { departments, error: departmentsError } = useDepartments()
   const [fullName, setFullName] = useState('')
   const [departmentId, setDepartmentId] = useState('')
   const [email, setEmail] = useState('')
@@ -16,18 +17,6 @@ export default function SignUp() {
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [submitting, setSubmitting] = useState(false)
-
-  // Load the department list for the dropdown.
-  useEffect(() => {
-    supabase
-      .from('departments')
-      .select('id, name')
-      .order('name')
-      .then(({ data, error }) => {
-        if (error) setError('Could not load departments: ' + error.message)
-        else setDepartments(data)
-      })
-  }, [])
 
   if (user) return <Navigate to="/" replace />
 
@@ -122,6 +111,7 @@ export default function SignUp() {
             <span className="mt-1 block text-xs text-muted">At least 6 characters.</span>
           </Field>
 
+          {departmentsError && <Alert>{departmentsError}</Alert>}
           {error && <Alert>{error}</Alert>}
           {info && <Alert tone="success">{info}</Alert>}
 

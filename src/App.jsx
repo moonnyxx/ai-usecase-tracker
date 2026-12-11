@@ -1,9 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
-import Home from './pages/Home'
 import Login from './pages/Login'
+import MyUseCases from './pages/MyUseCases'
 import SignUp from './pages/SignUp'
+import UseCaseEditor from './pages/UseCaseEditor'
 
 // The map of the app: which URL shows which page.
 function App() {
@@ -16,7 +17,9 @@ function App() {
 
         {/* Only for logged-in users */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<MyUseCases />} />
+          <Route path="/use-cases/new" element={<UseCaseEditor />} />
+          <Route path="/use-cases/:id/edit" element={<UseCaseEditor />} />
         </Route>
 
         {/* Unknown URL -> home (which sends to /login if needed) */}
