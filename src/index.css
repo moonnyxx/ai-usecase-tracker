@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Design tokens: minimal, clean, soft pastels.
+   Use them in classes like bg-lavender, text-ink, border-line. */
+@theme {
+  --font-sans: "Skola Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --color-canvas: #fbfaf8;    /* page background */
+  --color-surface: #ffffff;   /* cards */
+  --color-ink: #2f2d3a;       /* main text */
+  --color-muted: #77748a;     /* secondary text */
+  --color-line: #ebe8f0;      /* borders */
+
+  --color-lavender: #e6e1f9;  /* primary accent */
+  --color-lavender-strong: #8b7fd6;
+  --color-mint: #dcf2e7;      /* status: In use */
+  --color-peach: #fde4d6;     /* status: Testing */
+  --color-sky: #dcecfb;       /* status: Idea */
+  --color-rose: #f9dde3;      /* status: Rejected */
+  --color-butter: #fbf3d1;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+}
