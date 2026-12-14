@@ -120,8 +120,8 @@ Update this section when the structure changes.
 
 ## Dashboard
 
-Manager-only page at `/dashboard`. Cards: total hours saved per week (In use only), use
-cases in total, use cases per status, hours saved per week by department (In use only),
+Manager-only page at `/dashboard`. Cards: total hours saved per week (In use only), average
+hours saved per use case (In use only, added with the skill), use cases in total, use cases per status, hours saved per week by department (In use only),
 most used AI tools (count of use cases per tool, all statuses).
 Rule: hours count only for status `In use`; counts include all statuses.
 **To add or change a card, follow the `new-dashboard-card` skill** (`/new-dashboard-card`).
@@ -249,9 +249,8 @@ Netlify URL, email confirmation off, `manager@demo.com` signed up and `seed.sql`
 **Update 2026-12-14:** stretch goal 2 (screenshot attachment) built on `feature/screenshot`
 with `002_screenshots.sql`.
 
-**Also still open:** the spec says the custom skill must be *used* at least once. In a new
-session, invoke `/new-dashboard-card` for a small card (e.g. "average hours per use case") on
-its own branch.
+The custom skill was used: `/new-dashboard-card` added the "Average per use case" card on
+`feature/average-hours-card`.
 
 **On a new computer:** `git clone https://github.com/moonnyxx/ai-usecase-tracker`, then
 `npm install`, then create `.env` from `.env.example` (it is not in git) with the values from

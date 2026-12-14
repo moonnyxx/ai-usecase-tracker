@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import {
   DASHBOARD_SELECT,
+  averageHoursInUse,
   countByStatus,
   hoursByDepartment,
   mostUsedTools,
@@ -34,6 +35,7 @@ export default function Dashboard() {
   const stats = useMemo(
     () => ({
       totalHours: totalHoursInUse(useCases),
+      averageHours: averageHoursInUse(useCases),
       byStatus: countByStatus(useCases),
       byDepartment: hoursByDepartment(useCases, departments),
       tools: mostUsedTools(useCases),
@@ -55,12 +57,18 @@ export default function Dashboard() {
       ) : (
         <>
           {/* Top row: single numbers */}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <StatCard
               title="Hours saved per week"
               value={stats.totalHours}
               unit="h/week"
               hint="Only use cases with status In use."
+            />
+            <StatCard
+              title="Average per use case"
+              value={stats.averageHours}
+              unit="h/week"
+              hint="Hours saved per week by one use case, only status In use."
             />
             <StatCard
               title="Use cases in total"
