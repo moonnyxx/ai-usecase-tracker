@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { removeScreenshot } from '../lib/screenshots'
+import Screenshot from '../components/Screenshot'
 import StatusBadge from '../components/StatusBadge'
 import { Alert, Card } from '../components/ui'
 
@@ -20,7 +22,9 @@ export default function MyUseCases() {
     // (RLS in the database is what really stops employees seeing other people's rows.)
     supabase
       .from('use_cases')
-      .select('id, title, ai_tool, hours_saved_per_week, status, manager_comment, created_at, departments(name)')
+      .select(
+        'id, title, ai_tool, hours_saved_per_week, status, manager_comment, screenshot_path, created_at, departments(name)'
+      )
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -38,6 +42,7 @@ export default function MyUseCases() {
       setError('Could not delete: ' + error.message)
       return
     }
+    await removeScreenshot(useCase.screenshot_path) // also delete its image, if any
     setUseCases((list) => list.filter((u) => u.id !== useCase.id))
   }
 
@@ -86,6 +91,12 @@ export default function MyUseCases() {
                   <span className="font-medium">Manager: </span>
                   {u.manager_comment}
                 </p>
+              )}
+
+              {u.screenshot_path && (
+                <div className="mt-3">
+                  <Screenshot path={u.screenshot_path} className="h-20" />
+                </div>
               )}
 
               <div className="mt-4 flex gap-2">

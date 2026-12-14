@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { AI_TOOLS } from '../lib/constants'
 import { useDepartments } from '../lib/useDepartments'
+import { SCREENSHOT_TYPES, checkScreenshotFile } from '../lib/screenshots'
+import Screenshot from './Screenshot'
 import { Alert, Button, Field, inputClass } from './ui'
 
 // The form for creating AND editing a use case.
@@ -10,7 +12,8 @@ import { Alert, Button, Field, inputClass } from './ui'
 // Props:
 //   initialValues - the starting values (empty for "new", the saved row for "edit")
 //   submitLabel   - text on the save button
-//   onSubmit      - async function(values) that saves; return an error message or nothing
+//   onSubmit      - async function(values, screenshot) that saves; return an error message or nothing.
+//                   screenshot = { file: File | null, remove: boolean }
 //   onCancel      - called when the user clicks Cancel
 export default function UseCaseForm({ initialValues, submitLabel, onSubmit, onCancel }) {
   const { departments, error: departmentsError } = useDepartments()
@@ -22,8 +25,27 @@ export default function UseCaseForm({ initialValues, submitLabel, onSubmit, onCa
   const [hours, setHours] = useState(
     initialValues.hours_saved_per_week != null ? String(initialValues.hours_saved_per_week) : ''
   )
+  const [file, setFile] = useState(null) // a newly chosen image
+  const [removeExisting, setRemoveExisting] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  const existingPath = initialValues.screenshot_path ?? null
+
+  function handleFileChange(event) {
+    const chosen = event.target.files?.[0] ?? null
+    setError('')
+    if (chosen) {
+      const problemWithFile = checkScreenshotFile(chosen)
+      if (problemWithFile) {
+        setError(problemWithFile)
+        event.target.value = '' // clear the file input
+        setFile(null)
+        return
+      }
+    }
+    setFile(chosen)
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -40,13 +62,16 @@ export default function UseCaseForm({ initialValues, submitLabel, onSubmit, onCa
     }
 
     setSaving(true)
-    const saveError = await onSubmit({
-      title: title.trim(),
-      problem: problem.trim(),
-      ai_tool: aiTool,
-      department_id: departmentId,
-      hours_saved_per_week: hoursNumber,
-    })
+    const saveError = await onSubmit(
+      {
+        title: title.trim(),
+        problem: problem.trim(),
+        ai_tool: aiTool,
+        department_id: departmentId,
+        hours_saved_per_week: hoursNumber,
+      },
+      { file, remove: removeExisting }
+    )
     setSaving(false)
     if (saveError) setError(saveError)
   }
@@ -128,6 +153,51 @@ export default function UseCaseForm({ initialValues, submitLabel, onSubmit, onCa
             className={inputClass}
           />
         </Field>
+      </div>
+
+      <div>
+        <span className="mb-1.5 block text-sm font-medium">
+          Screenshot <span className="font-normal text-muted">(optional, one image)</span>
+        </span>
+
+        {existingPath && !file && !removeExisting && (
+          <div className="mb-3 flex items-end gap-3">
+            <Screenshot path={existingPath} />
+            <button
+              type="button"
+              onClick={() => setRemoveExisting(true)}
+              className="rounded-lg border border-line px-3 py-1.5 text-sm transition hover:bg-rose"
+            >
+              Remove
+            </button>
+          </div>
+        )}
+
+        {existingPath && removeExisting && !file && (
+          <p className="mb-3 text-sm text-muted">
+            The screenshot will be removed when you save.{' '}
+            <button
+              type="button"
+              onClick={() => setRemoveExisting(false)}
+              className="text-ink underline underline-offset-4"
+            >
+              Undo
+            </button>
+          </p>
+        )}
+
+        <input
+          id="screenshot"
+          type="file"
+          accept={SCREENSHOT_TYPES.join(',')}
+          onChange={handleFileChange}
+          className="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border file:border-line file:bg-surface file:px-3 file:py-1.5 file:text-ink hover:file:bg-canvas"
+        />
+        <span className="mt-1 block text-xs text-muted">
+          PNG, JPG, WEBP or GIF, up to 5 MB.
+          {existingPath && ' Choosing a new image replaces the current one.'} Only you and
+          managers can see it.
+        </span>
       </div>
 
       {departmentsError && <Alert>{departmentsError}</Alert>}
