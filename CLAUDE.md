@@ -88,7 +88,8 @@ branches, or git cannot update the folders it holds open.
 │   │   ├── StatusBadge.jsx   # colored status pill
 │   │   ├── UseCaseForm.jsx   # create/edit form (employee fields only, no status/comment)
 │   │   ├── ReviewItem.jsx    # one use case on Review: status dropdown + comment + Save
-│   │   └── StatCard.jsx      # dashboard card: big number (value) or breakdown (rows)
+│   │   ├── StatCard.jsx      # dashboard card: big number (value) or breakdown (rows)
+│   │   └── Screenshot.jsx    # shows a private screenshot via a signed link
 │   ├── pages/
 │   │   ├── Login.jsx, SignUp.jsx
 │   │   ├── MyUseCases.jsx    # "/" - own use cases, newest first, edit/delete
@@ -100,10 +101,12 @@ branches, or git cannot update the folders it holds open.
 │       ├── config.js         # GitHub URL, demo manager credentials (not secret)
 │       ├── constants.js      # AI_TOOLS, STATUSES, STATUS_STYLES (match DB checks)
 │       ├── useDepartments.js # hook that loads departments for dropdowns
-│       └── dashboardStats.js # one pure function per dashboard card + SQL check comment
+│       ├── dashboardStats.js # one pure function per dashboard card + SQL check comment
+│       └── screenshots.js    # upload / remove / signed URL for the screenshots bucket
 ├── supabase/
 │   ├── migrations/
-│   │   └── 001_schema_rls.sql# tables, triggers, RLS policies, departments
+│   │   ├── 001_schema_rls.sql# tables, triggers, RLS policies, departments
+│   │   └── 002_screenshots.sql# screenshot column, private bucket, storage policies
 │   └── seed.sql              # demo manager role + 12 sample use cases
 └── .claude/
     └── skills/
@@ -143,9 +146,22 @@ Keep these table and column names exactly as written (shared across the class).
 SQL files (the owner runs them by hand in the Supabase SQL Editor, in this order):
 1. `supabase/migrations/001_schema_rls.sql`: schema, triggers, RLS policies, departments.
    New schema changes go in new numbered files (`002_…sql`).
-2. `supabase/seed.sql`: sample data. Run after signing up `manager@demo.com` and at least one
+2. `supabase/migrations/002_screenshots.sql`: `use_cases.screenshot_path` column, private
+   Storage bucket `screenshots`, Storage policies, updated review-fields trigger.
+   The app selects `screenshot_path`, so this must run before the frontend that uses it is deployed.
+3. `supabase/seed.sql`: sample data. Run after signing up `manager@demo.com` and at least one
    employee. Sets the demo manager's role and adds 12 use cases (5 departments, all statuses),
    shared out between the existing employee profiles, looked up by query, never hard-coded ids.
+
+Screenshots (stretch goal, see `002_screenshots.sql` and `src/lib/screenshots.js`):
+- One image per use case, path `<user_id>/<use_case_id>/<time>-<file name>` in bucket `screenshots`.
+- View: author or manager (policy checks the first folder = `auth.uid()`, or `is_manager()`).
+  Upload: only into your own folder and for your own use case. Delete: only your own files.
+- The bucket is private: images are shown with signed links (`createSignedUrl`, 1 hour).
+- Create: insert the use case first, then upload, then save the path. Replace: upload new,
+  update row, delete old file. Deleting a use case also deletes its file.
+- The trigger rejects a `screenshot_path` outside the author's folder, and stops a manager
+  changing another person's screenshot.
 
 Every SQL file must be safe to run more than once (`if not exists`, `create or replace`,
 `drop ... if exists`, `on conflict do nothing`, `where not exists`).
@@ -182,7 +198,7 @@ How the rules are enforced (see `001_schema_rls.sql`):
 ### Git workflow
 - `main` must always be deployable (`npm run build` must pass).
 - Each feature gets its own branch from the latest `main` (so far: `feature/auth`,
-  `feature/use-case-form`, `feature/manager-review`, `feature/dashboard`, `feature/final-touches`).
+  `feature/use-case-form`, `feature/manager-review`, `feature/dashboard`, `feature/final-touches`, `feature/screenshot`).
 - Merge into `main` only through a pull request on GitHub (the owner merges).
 - Commit often, with messages that say what changed.
 
@@ -229,6 +245,9 @@ How the rules are enforced (see `001_schema_rls.sql`):
 live Netlify URL in a private browser window, fix what fails (each fix on its own branch + PR),
 then submit the Netlify link. Before that, confirm: Netlify env vars set, Supabase Site URL =
 Netlify URL, email confirmation off, `manager@demo.com` signed up and `seed.sql` run.
+
+**Update 2026-12-14:** stretch goal 2 (screenshot attachment) built on `feature/screenshot`
+with `002_screenshots.sql`.
 
 **Also still open:** the spec says the custom skill must be *used* at least once. In a new
 session, invoke `/new-dashboard-card` for a small card (e.g. "average hours per use case") on

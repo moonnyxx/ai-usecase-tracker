@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { STATUSES } from '../lib/constants'
+import Screenshot from './Screenshot'
 import StatusBadge from './StatusBadge'
 import { Alert, Button, inputClass } from './ui'
 
@@ -41,6 +42,12 @@ export default function ReviewItem({ useCase, onSave }) {
       </div>
 
       <p className="mt-3 whitespace-pre-line text-sm">{useCase.problem}</p>
+
+      {useCase.screenshot_path && (
+        <div className="mt-3">
+          <Screenshot path={useCase.screenshot_path} className="h-28" />
+        </div>
+      )}
 
       <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-[180px_1fr_auto] sm:items-start">
         <label className="block">

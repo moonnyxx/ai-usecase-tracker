@@ -20,7 +20,7 @@ export default function Review() {
     supabase
       .from('use_cases')
       .select(
-        'id, title, problem, ai_tool, hours_saved_per_week, status, manager_comment, created_at, department_id, departments(name), profiles(full_name)'
+        'id, title, problem, ai_tool, hours_saved_per_week, status, manager_comment, screenshot_path, created_at, department_id, departments(name), profiles(full_name)'
       )
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
