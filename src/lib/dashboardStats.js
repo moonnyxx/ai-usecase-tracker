@@ -26,6 +26,16 @@ export function totalHoursInUse(useCases) {
   return roundHours(total)
 }
 
+// Average hours saved per week by ONE use case, only use cases with status In use.
+// 0 when nothing is in use yet.
+// Check in SQL:
+//   select coalesce(round(avg(hours_saved_per_week), 1), 0) from use_cases where status = 'In use';
+export function averageHoursInUse(useCases) {
+  const inUse = useCases.filter((u) => u.status === IN_USE)
+  if (inUse.length === 0) return 0
+  return roundHours(inUse.reduce((sum, u) => sum + hoursOf(u), 0) / inUse.length)
+}
+
 // Number of use cases per status (all four statuses, in their natural order, zeros included).
 // Check in SQL:
 //   select status, count(*) from use_cases group by status;
